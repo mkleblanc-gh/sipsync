@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>SipSync</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════
+       SCREEN 1 — Login
+  ═══════════════════════════════════════════════ -->
+  <div id="login-screen">
+    <div class="login-wrap">
+      <div class="login-emoji">🍻</div>
+      <h1>SipSync</h1>
+      <p class="login-tagline">Happy Hour, Sorted.</p>
+
+      <form id="login-form" novalidate>
+        <input
+          id="first-name"
+          type="text"
+          placeholder="First Name"
+          autocapitalize="words"
+          autocorrect="off"
+          autocomplete="off"
+          spellcheck="false"
+          enterkeyhint="next"
+        />
+        <input
+          id="last-initial"
+          type="text"
+          placeholder="Last Initial (e.g. S)"
+          maxlength="1"
+          autocapitalize="characters"
+          autocorrect="off"
+          autocomplete="off"
+          spellcheck="false"
+          enterkeyhint="go"
+        />
+        <button type="submit" class="btn-primary btn-full">
+          Let's Go 🎉
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       SCREEN 2 — App
+  ═══════════════════════════════════════════════ -->
+  <div id="app-screen" class="hidden">
+
+    <!-- Header / Banner -->
+    <header id="app-header">
+      <div class="header-row">
+        <div class="brand">
+          <span class="brand-icon">🍻</span>
+          <span class="brand-name">SipSync</span>
+        </div>
+        <button id="add-event-btn" class="pill-btn">
+          <span class="pill-plus">+</span> Add Event
+        </button>
+      </div>
+      <p class="header-greeting">Hey <strong id="user-display"></strong> 👋</p>
+    </header>
+
+    <!-- Event List -->
+    <main id="main-content">
+      <div id="event-list"></div>
+
+      <div id="empty-state" class="hidden">
+        <div class="empty-icon">🍺</div>
+        <p class="empty-heading">No events yet!</p>
+        <p class="empty-sub">Tap "Add Event" to get the party started.</p>
+      </div>
+    </main>
+
+  </div><!-- /#app-screen -->
+
+  <!-- ═══════════════════════════════════════════════
+       MODAL — Add Event (bottom sheet)
+  ═══════════════════════════════════════════════ -->
+  <div id="add-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Add happy hour event">
+    <div class="sheet" role="document">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <h2 class="sheet-title">New Happy Hour</h2>
+
+      <div class="field-group">
+        <label for="new-date">Date</label>
+        <input id="new-date" type="date" class="field-input" />
+      </div>
+
+      <div class="field-group">
+        <label for="new-time">Time</label>
+        <input id="new-time" type="time" class="field-input" value="17:00" />
+      </div>
+
+      <div class="sheet-actions">
+        <button id="cancel-add-btn" class="btn-ghost">Cancel</button>
+        <button id="save-add-btn" class="btn-primary">Add It!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       MODAL — Event Detail (bottom sheet)
+  ═══════════════════════════════════════════════ -->
+  <div id="detail-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Event details">
+    <div class="sheet sheet-tall" role="document">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div id="detail-content"></div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Supabase CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- App config (fill in your credentials) -->
+  <script src="config.js"></script>
+  <!-- App logic -->
+  <script src="app.js"></script>
+</body>
+</html>
