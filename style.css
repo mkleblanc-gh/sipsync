@@ -270,20 +270,13 @@ input::placeholder {
 
 /* ── Event Cards ──────────────────────────────────────────── */
 .event-card {
-  /* Reset button styles */
-  -webkit-appearance: none;
-  appearance: none;
-  font-family: inherit;
-  text-align: left;
-  cursor: pointer;
-
   /* Layout */
   display: flex;
   align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 15px 14px 15px 16px;
-  margin-bottom: 10px;
+  padding: 12px 12px 12px 16px;
+  margin-bottom: 12px;
 
   /* Visual */
   background: var(--surface);
@@ -294,11 +287,6 @@ input::placeholder {
 
   /* Transition */
   transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.15s;
-}
-
-.event-card:active {
-  transform: scale(0.985);
-  box-shadow: var(--shadow-xs);
 }
 
 /* Vote-state accent colors */
@@ -331,28 +319,53 @@ input::placeholder {
   margin-top: 2px;
 }
 
-/* Vote count badges */
-.vote-badges {
+/* Segmented vote pill */
+.vote-pill {
   display: flex;
-  flex-direction: column;
-  gap: 5px;
+  align-items: stretch;
   flex-shrink: 0;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface);
 }
 
-.badge {
+.pill-seg {
+  -webkit-appearance: none;
+  appearance: none;
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 4px 10px;
-  border-radius: var(--radius-pill);
-  font-size: 13px;
+  gap: 5px;
+  min-width: 68px;
+  min-height: 52px;
+  padding: 10px 20px;
+  font-size: 15px;
   font-weight: 700;
-  min-width: 50px;
+  color: var(--text);
+  white-space: nowrap;
+  transition: background 0.12s ease, color 0.12s ease;
 }
 
-.badge-yes { background: var(--green-bg); color: var(--green-text); }
-.badge-no  { background: var(--red-bg);   color: var(--red-text);   }
+.pill-seg:active { transform: scale(0.96); }
+
+/* Divider lines between segments */
+.pill-seg + .pill-seg {
+  border-left: 1px solid var(--border);
+}
+
+.pill-view { color: var(--muted); }
+.pill-view:hover { background: var(--surface-alt, rgba(0,0,0,0.04)); }
+
+.pill-yes { color: var(--green-text); }
+.pill-no  { color: var(--red-text); }
+
+.pill-yes.active { background: var(--green-bg); }
+.pill-no.active  { background: var(--red-bg); }
 
 /* ── Empty State ──────────────────────────────────────────── */
 #empty-state {
@@ -381,6 +394,7 @@ input::placeholder {
 }
 
 .sheet {
+  position: relative;
   background: var(--surface);
   border-radius: 22px 22px 0 0;
   padding: 6px 20px 44px;
@@ -390,6 +404,32 @@ input::placeholder {
   animation: sheetUp 0.3s cubic-bezier(0.32, 0.72, 0, 1);
   -webkit-overflow-scrolling: touch;
 }
+
+/* Close (✕) button in top-right of a sheet */
+.sheet-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  -webkit-appearance: none;
+  appearance: none;
+  border: none;
+  cursor: pointer;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--surface-alt, rgba(0,0,0,0.05));
+  color: var(--muted);
+  font-size: 24px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.sheet-close:hover { color: var(--text); }
+.sheet-close:active { transform: scale(0.92); }
 
 .sheet-tall { max-height: 88vh; }
 

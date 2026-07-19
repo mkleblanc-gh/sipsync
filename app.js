@@ -184,22 +184,27 @@ function renderEventList() {
     let cardClass = 'event-card';
     if (myVote != null) cardClass += myVote.vote ? ' voted-yes' : ' voted-no';
 
-    const card = document.createElement('button');
+    const yesActive = myVote?.vote === true  ? ' active' : '';
+    const noActive  = myVote?.vote === false ? ' active' : '';
+
+    const card = document.createElement('div');
     card.className = cardClass;
-    card.setAttribute('aria-label', `${weekday} ${display} at ${timeStr}`);
     card.innerHTML = `
       <div class="event-info">
         <div class="event-weekday">${esc(weekday)}</div>
         <div class="event-date-text">${esc(display)}</div>
         <div class="event-time-text">${esc(timeStr)}</div>
       </div>
-      <div class="vote-badges">
-        <span class="badge badge-yes">👍 ${yesCount}</span>
-        <span class="badge badge-no">👎 ${noCount}</span>
+      <div class="vote-pill" role="group" aria-label="${esc(weekday)} ${esc(display)} at ${esc(timeStr)}">
+        <button type="button" class="pill-seg pill-view" aria-label="View details">View</button>
+        <button type="button" class="pill-seg pill-yes${yesActive}" aria-label="Vote yes" aria-pressed="${myVote?.vote === true}">👍 ${yesCount}</button>
+        <button type="button" class="pill-seg pill-no${noActive}" aria-label="Vote no" aria-pressed="${myVote?.vote === false}">👎 ${noCount}</button>
       </div>
     `;
 
-    card.addEventListener('click', () => openDetail(ev.id));
+    card.querySelector('.pill-view').addEventListener('click', () => openDetail(ev.id));
+    card.querySelector('.pill-yes').addEventListener('click', () => castVote(ev.id, true));
+    card.querySelector('.pill-no').addEventListener('click', () => castVote(ev.id, false));
     eventListEl.appendChild(card);
   }
 }
@@ -323,40 +328,46 @@ function renderDetail() {
     </button>
   `;
 
-  document.getElementById('btn-vote-yes').addEventListener('click', () => castVote(true));
-  document.getElementById('btn-vote-no').addEventListener('click',  () => castVote(false));
+  document.getElementById('btn-vote-yes').addEventListener('click', () => castVote(activeEventId, true));
+  document.getElementById('btn-vote-no').addEventListener('click',  () => castVote(activeEventId, false));
   document.getElementById('btn-close-detail').addEventListener('click', closeDetail);
 }
 
-async function castVote(voteValue) {
-  const ev = events.find(e => e.id === activeEventId);
+let isVoting = false;
+
+async function castVote(eventId, voteValue) {
+  if (isVoting) return;
+
+  const ev = events.find(e => e.id === eventId);
   if (!ev) return;
 
   const existing = ev.votes.find(v => v.user_name === currentUser);
 
-  // No-op if the user taps their already-selected vote
-  if (existing && existing.vote === voteValue) return;
+  // Tapping your already-selected vote removes it
+  const removing = existing && existing.vote === voteValue;
 
-  // Disable vote buttons while saving
-  const yesBtn = document.getElementById('btn-vote-yes');
-  const noBtn  = document.getElementById('btn-vote-no');
-  if (yesBtn) yesBtn.disabled = true;
-  if (noBtn)  noBtn.disabled  = true;
+  isVoting = true;
 
-  const { error } = await db.from('votes').upsert(
-    { event_id: activeEventId, user_name: currentUser, vote: voteValue },
-    { onConflict: 'event_id,user_name' }
-  );
+  const { error } = removing
+    ? await db.from('votes')
+        .delete()
+        .match({ event_id: eventId, user_name: currentUser })
+    : await db.from('votes').upsert(
+        { event_id: eventId, user_name: currentUser, vote: voteValue },
+        { onConflict: 'event_id,user_name' }
+      );
+
+  isVoting = false;
 
   if (error) {
     showToast('Error saving vote — please try again.');
     console.error('castVote error:', error);
-    if (yesBtn) yesBtn.disabled = false;
-    if (noBtn)  noBtn.disabled  = false;
     return;
   }
 
-  showToast(voteValue ? "You're in! 🎉" : "Noted — next time! 👋");
+  showToast(removing
+    ? 'Vote removed 🤷'
+    : (voteValue ? "You're in! 🎉" : "Noted — next time! 👋"));
 
   // Reload all data, then re-render the list and the open detail
   await loadEvents();
@@ -372,6 +383,9 @@ function closeDetail() {
 detailModal.addEventListener('click', (e) => {
   if (e.target === detailModal) closeDetail();
 });
+
+// Close (✕) button in the top-right of the detail sheet
+document.getElementById('detail-close-x').addEventListener('click', closeDetail);
 
 // ── Boot ───────────────────────────────────────────────────────
 initSession();

@@ -47,3 +47,6 @@ CREATE POLICY "Public can insert votes"
 
 CREATE POLICY "Public can update votes"
   ON votes FOR UPDATE USING (true) WITH CHECK (true);
+
+CREATE POLICY "Public can delete votes"
+  ON votes FOR DELETE USING (true);
